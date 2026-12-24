@@ -254,6 +254,20 @@
             color: #fafafa;
         }
 
+        .record-open {
+            background: none;
+            border: none;
+            color: inherit;
+            font: inherit;
+            text-align: inherit;
+            cursor: pointer;
+        }
+
+        button:focus-visible {
+            outline: 2px solid #fafafa;
+            outline-offset: 4px;
+        }
+
         .record-description {
             color: #b3b3b3;
             line-height: 1.6;
@@ -282,41 +296,40 @@
         }
 
         /* Modal Styles */
-        .modal-overlay {
-            position: fixed;
-            top: 0;
-            left: 0;
-            right: 0;
-            bottom: 0;
-            background-color: rgba(0, 0, 0, 0.8);
-            z-index: 100;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            opacity: 0;
-            visibility: hidden;
-            transition: all 0.3s ease;
-        }
-
-        .modal-overlay.active {
-            opacity: 1;
-            visibility: visible;
-        }
-
-        .modal-content {
+        .modal {
             background-color: #0f0f0f;
+            color: inherit;
             border: 1px solid #262626;
             border-radius: 0.75rem;
-            max-width: 32rem;
+            max-width: min(32rem, 100% - 2rem);
             max-height: 80vh;
             overflow-y: auto;
-            margin: 1rem;
+            margin: auto;
             transform: scale(0.9);
-            transition: transform 0.3s ease;
         }
 
-        .modal-overlay.active .modal-content {
+        .modal::backdrop {
+            background-color: rgba(0, 0, 0, 0.8);
+        }
+
+        .modal, .modal::backdrop {
+            opacity: 0;
+            transition: all 0.3s ease allow-discrete;
+        }
+
+        .modal[open], .modal[open]::backdrop {
+            opacity: 1;
             transform: scale(1);
+        }
+
+        @starting-style {
+            .modal[open], .modal[open]::backdrop {
+                opacity: 0;
+            }
+
+            .modal[open] {
+                transform: scale(0.9);
+            }
         }
 
         .modal-header {
@@ -406,6 +419,10 @@
             font-size: 0.875rem;
         }
 
+        .header .joke-note {
+            margin-top: 0.5rem;
+        }
+
         .loading-content .joke-note {
             margin-bottom: 1.5rem;
         }
@@ -460,7 +477,7 @@
                 text-align: center;
             }
             
-            .modal-content {
-                margin: 0.5rem;
+            .modal {
+                max-width: min(32rem, 100% - 1rem);
             }
         }

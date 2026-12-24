@@ -20,6 +20,8 @@ function openPage() {
             classList: { add: (name) => classes.add(name), remove: (name) => classes.delete(name), contains: (name) => classes.has(name) },
             addEventListener: (type, listener) => (listeners[type] ||= []).push(listener),
             appendChild(child) { this.children.push(child); },
+            showModal() { this.open = true; },
+            close() { this.open = false; },
             click(event = {}) { (listeners.click || []).forEach((listener) => listener({ target: this, ...event })); },
         };
     };
@@ -86,6 +88,35 @@ test('Skip shows the list at once', () => {
     page.wait(300);
     assert.equal(page.get('recordsList').children.length, 51);
     assert.ok(page.get('loadingScreen').classList.contains('done'));
+});
+
+test('every card has a button and opens the box with its own record', () => {
+    const page = openPage();
+    page.get('skipButton').click();
+    page.wait(300);
+    page.records.forEach((record, index) => {
+        const card = page.get('recordsList').children[index];
+        assert.match(card.innerHTML, /<button [^>]*>[^<]+<\/button>/);
+        card.click();
+        assert.equal(page.get('modal').open, true);
+        assert.equal(page.get('modalTitle').textContent, record.title);
+        assert.ok(page.get('modalDetails').innerHTML.includes(`${record.id} of 51`));
+        page.get('modalClose').click();
+        assert.equal(page.get('modal').open, false);
+    });
+});
+
+test('a click beside the box closes it, the second click of a double click does not', () => {
+    const page = openPage();
+    page.get('skipButton').click();
+    page.wait(300);
+    page.get('recordsList').children[0].click();
+    page.get('modal').click({ target: {}, detail: 1 }); // inside the box
+    assert.equal(page.get('modal').open, true);
+    page.get('modal').click({ detail: 2 });
+    assert.equal(page.get('modal').open, true);
+    page.get('modal').click({ detail: 1 });
+    assert.equal(page.get('modal').open, false);
 });
 
 test('the list appears once, however often and whenever Skip is pressed', () => {

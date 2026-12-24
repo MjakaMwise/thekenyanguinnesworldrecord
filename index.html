@@ -9,18 +9,16 @@
 </head>
 <body>
     <!-- Modal -->
-    <div id="modalOverlay" class="modal-overlay">
-        <div class="modal-content">
-            <div class="modal-header">
-                <h2 id="modalTitle" class="modal-title"></h2>
-                <button id="modalClose" class="modal-close">&times;</button>
-            </div>
-            <div class="modal-body">
-                <p id="modalDescription" class="modal-description"></p>
-                <div id="modalDetails" class="modal-details"></div>
-            </div>
+    <dialog id="modal" class="modal" aria-labelledby="modalTitle">
+        <div class="modal-header">
+            <h2 id="modalTitle" class="modal-title"></h2>
+            <button type="button" id="modalClose" class="modal-close" aria-label="Close">&times;</button>
         </div>
-    </div>
+        <div class="modal-body">
+            <p id="modalDescription" class="modal-description"></p>
+            <div id="modalDetails" class="modal-details"></div>
+        </div>
+    </dialog>
 
     <!-- Loading Screen -->
     <div id="loadingScreen" class="loading-screen">
@@ -141,7 +139,7 @@
         let loadedCount = 0;
         let loadingTimer;
         let isComplete = false;
-        const modal = document.getElementById('modalOverlay');
+        const modal = document.getElementById('modal');
         const modalTitle = document.getElementById('modalTitle');
         const modalDescription = document.getElementById('modalDescription');
         const modalDetails = document.getElementById('modalDetails');
@@ -170,20 +168,14 @@
                 </div>
             `;
             
-            modal.classList.add('active');
+            // The browser moves the focus into the box, closes it on Escape and gives the focus back
+            modal.showModal();
         }
 
-        function closeModal() {
-            modal.classList.remove('active');
-        }
-
-        modalClose.addEventListener('click', closeModal);
+        modalClose.addEventListener('click', () => modal.close());
         modal.addEventListener('click', (e) => {
-            if (e.target === modal) closeModal();
-        });
-
-        document.addEventListener('keydown', (e) => {
-            if (e.key === 'Escape') closeModal();
+            // A click beside the box closes it, but not the second click of a double click on a card
+            if (e.target === modal && e.detail < 2) modal.close();
         });
 
         function showLoadingRecord() {
@@ -240,7 +232,9 @@
                     <div class="record-content">
                         <div class="record-number">${record.id}</div>
                         <div class="record-info">
-                            <h3 class="record-title">${record.title}</h3>
+                            <h3 class="record-title">
+                                <button type="button" class="record-open" aria-haspopup="dialog">${record.title}</button>
+                            </h3>
                             <p class="record-description">${record.description}</p>
                         </div>
                     </div>
