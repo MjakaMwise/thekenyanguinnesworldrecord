@@ -14,7 +14,7 @@ It is not connected with Guinness World Records.
 
 ## The records
 
-Records 1 to 50 were compared with public record pages in December 2026. New ones are set all the time, so some will be out of date again. Number 51 is made up.
+Records 1 to 50 were compared with public record pages in December 2026. Number 21 is the exception: it is only his own claim, and no record page confirms it. New ones are set all the time, so some will be out of date again. Number 51 is made up.
 
 All of them are in the list `const records` in `index.html`, one line for each record. If you check them again, also change the month at the bottom of the page.
 
