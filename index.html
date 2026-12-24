@@ -43,6 +43,8 @@
                 <p class="record-count">
                     <span id="recordCount">0</span> / 51 records loaded
                 </p>
+
+                <button type="button" id="skipButton" class="skip-button">Skip</button>
             </div>
 
             <div class="current-record">
@@ -136,7 +138,8 @@
             { id: 51, title: "Youngest Computer Guru to Rizz a Computer into Working", description: "Marshall Israel Okoth of Mombasa holds this unique record for being the youngest computer guru to get a frozen computer going again with rizz alone. No restart was needed. The only witness, the computer, declined to comment.", year: "2024", location: "Mombasa, Kenya", category: "Special Recognition" }
         ];
 
-        let currentIndex = -1;
+        let loadedCount = 0;
+        let loadingTimer;
         let isComplete = false;
         const modal = document.getElementById('modalOverlay');
         const modalTitle = document.getElementById('modalTitle');
@@ -184,43 +187,45 @@
         });
 
         function showLoadingRecord() {
-            if (currentIndex < records.length && !isComplete) {
-                const progressBar = document.getElementById('progressBar');
-                const recordCount = document.getElementById('recordCount');
-                const currentRecord = document.getElementById('currentRecord');
-                
-                // Update progress
-                const progress = Math.min((currentIndex / records.length) * 100, 100);
-                progressBar.style.width = progress + '%';
-                recordCount.textContent = Math.max(currentIndex, 0);
-                
-                // Show current record
-                if (currentIndex >= 0 && currentIndex < records.length) {
-                    const record = records[currentIndex];
-                    currentRecord.innerHTML = `
-                        <h3>${record.title}</h3>
-                        <p>${record.description}</p>
-                    `;
-                    currentRecord.classList.add('fade-in-up');
-                }
-                
-                currentIndex++;
-                setTimeout(showLoadingRecord, 120);
-            } else if (!isComplete) {
-                isComplete = true;
-                setTimeout(() => {
-                    const loadingScreen = document.getElementById('loadingScreen');
-                    loadingScreen.style.opacity = '0';
-                    loadingScreen.style.pointerEvents = 'none';
-                    
-                    setTimeout(() => {
-                        const mainContent = document.getElementById('mainContent');
-                        mainContent.style.opacity = '1';
-                        renderRecords();
-                    }, 200);
-                }, 1000);
+            const progressBar = document.getElementById('progressBar');
+            const recordCount = document.getElementById('recordCount');
+            const currentRecord = document.getElementById('currentRecord');
+            const record = records[loadedCount];
+
+            // Show current record
+            currentRecord.innerHTML = `
+                <h3>${record.title}</h3>
+                <p>${record.description}</p>
+            `;
+            currentRecord.classList.add('fade-in-up');
+
+            // Count it and update progress
+            loadedCount++;
+            progressBar.style.width = (loadedCount / records.length) * 100 + '%';
+            recordCount.textContent = loadedCount;
+
+            if (loadedCount < records.length) {
+                loadingTimer = setTimeout(showLoadingRecord, 120);
+            } else {
+                loadingTimer = setTimeout(showList, 1000);
             }
         }
+
+        // Runs once: after the last record, or earlier when Skip is pressed
+        function showList() {
+            if (isComplete) return;
+            isComplete = true;
+            clearTimeout(loadingTimer);
+            document.getElementById('loadingScreen').classList.add('done');
+
+            setTimeout(() => {
+                const mainContent = document.getElementById('mainContent');
+                mainContent.style.opacity = '1';
+                renderRecords();
+            }, 200);
+        }
+
+        document.getElementById('skipButton').addEventListener('click', showList);
 
         function renderRecords() {
             const recordsList = document.getElementById('recordsList');
@@ -254,7 +259,7 @@
         }
 
         // Start loading animation
-        setTimeout(showLoadingRecord, 500);
+        loadingTimer = setTimeout(showLoadingRecord, 500);
     </script>
 </body>
 </html>

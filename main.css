@@ -30,8 +30,15 @@
             display: flex;
             flex-direction: column;
             align-items: center;
-            justify-content: center;
-            transition: opacity 0.8s ease;
+            justify-content: safe center;
+            overflow-y: auto;
+            transition: opacity 0.8s ease, visibility 0.8s;
+        }
+
+        .loading-screen.done {
+            opacity: 0;
+            visibility: hidden;
+            pointer-events: none;
         }
 
         .loading-content {
@@ -83,6 +90,23 @@
             margin-bottom: 2rem;
         }
 
+        .skip-button {
+            background: none;
+            border: 1px solid #262626;
+            border-radius: 9999px;
+            color: #fafafa;
+            font: inherit;
+            font-size: 0.875rem;
+            padding: 0.5rem 1.5rem;
+            margin-bottom: 2rem;
+            cursor: pointer;
+            transition: border-color 0.3s ease;
+        }
+
+        .skip-button:hover {
+            border-color: #fafafa;
+        }
+
         .current-record {
             min-height: 120px;
             display: flex;
@@ -97,17 +121,26 @@
             opacity: 0;
         }
 
+        /* One line and three lines at most, so the Skip button above never moves */
         .current-record h3 {
             font-size: 1.25rem;
             font-weight: 600;
             color: #fafafa;
             margin-bottom: 0.5rem;
+            display: -webkit-box;
+            -webkit-box-orient: vertical;
+            -webkit-line-clamp: 1;
+            overflow: hidden;
         }
 
         .current-record p {
             color: #b3b3b3;
             font-size: 0.875rem;
             line-height: 1.6;
+            display: -webkit-box;
+            -webkit-box-orient: vertical;
+            -webkit-line-clamp: 3;
+            overflow: hidden;
         }
 
         /* Main Content Styles */
@@ -411,6 +444,12 @@
         }
 
         /* Responsive */
+        @media (max-width: 768px), (max-height: 640px) {
+            .loading-divider, .loading-text, .record-count, .skip-button, .loading-content .joke-note {
+                margin-bottom: 1rem;
+            }
+        }
+
         @media (max-width: 768px) {
             .loading-title, .header-title {
                 font-size: 2rem;
