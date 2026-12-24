@@ -261,6 +261,7 @@
             font: inherit;
             text-align: inherit;
             cursor: pointer;
+            scroll-margin: 18rem 0 4rem; /* keeps a card reached with Tab clear of the header */
         }
 
         button:focus-visible {
@@ -464,6 +465,13 @@
         @media (max-width: 768px), (max-height: 640px) {
             .loading-divider, .loading-text, .record-count, .skip-button, .loading-content .joke-note {
                 margin-bottom: 1rem;
+            }
+        }
+
+        /* The header is about 250 pixels high: let it scroll away unless the window is tall */
+        @media (max-width: 768px), (max-height: 900px) {
+            .header {
+                position: static;
             }
         }
 
