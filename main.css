@@ -368,8 +368,13 @@
             margin-bottom: 0.5rem;
         }
 
-        .footer .copyright {
+        .joke-note {
+            color: #b3b3b3;
             font-size: 0.875rem;
+        }
+
+        .loading-content .joke-note {
+            margin-bottom: 1.5rem;
         }
 
         /* Animations */
